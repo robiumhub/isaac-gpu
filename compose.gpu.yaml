@@ -1,0 +1,32 @@
+version: "3.8"
+services:
+  isaac:
+    build:
+      context: .
+      args:
+        ISAAC_SIM_VER: "2023.1.1"
+    image: robium/isaac-sim:2023.1.1
+    container_name: robium-isaac
+    runtime: nvidia
+    environment:
+      - ACCEPT_EULA=Y
+      - PRIVACY_CONSENT=Y
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=all
+      - WANDB_MODE=offline
+    shm_size: "8gb"
+    ulimits:
+      memlock: -1
+      stack: 67108864
+    volumes:
+      - ./projects:/workspace
+      - isaac-cache:/root/.cache
+    # Example: run a Franka pick-and-place sample headless (override as needed)
+    command: ["/isaac-sim/runheadless.sh", "--/app/renderer/enabled=false"]
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - capabilities: [gpu]
+volumes:
+  isaac-cache:
